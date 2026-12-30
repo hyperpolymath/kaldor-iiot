@@ -10,20 +10,23 @@ project := "Kaldor-IIoT"
 default:
     @just --list --unsorted
 
-# Build with nix
+# Build with nix (no flake.nix yet: fails honestly)
 build:
+    @[ -f flake.nix ] || { echo "No flake.nix in this repository yet; the Nix route does not exist (see README.adoc)."; exit 1; }
     nix build
 
 # Build and show output path
 build-show:
     nix build --print-out-paths
 
-# Enter dev shell
+# Enter dev shell (no flake.nix yet: fails honestly)
 develop:
+    @[ -f flake.nix ] || { echo "No flake.nix in this repository yet; the Nix route does not exist (see README.adoc)."; exit 1; }
     nix develop
 
-# Check flake
+# Check flake (no flake.nix yet: fails honestly)
 check:
+    @[ -f flake.nix ] || { echo "No flake.nix in this repository yet; the Nix route does not exist (see README.adoc)."; exit 1; }
     nix flake check
 
 # Update flake inputs
