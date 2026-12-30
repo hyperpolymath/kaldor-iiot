@@ -42,78 +42,37 @@ Built on *Kaldor's Law 2* (Verdoorn's Law): productivity grows with manufacturin
 * **8 Economic Sectors**: Household, Social Enterprise, Charity, Worker Coop, Platform Coop, CLT, Mutual Aid, Commons
 
 === Technical Stack
-* **Backend**: Deno 1.40+ (secure TypeScript runtime)
-* **Frontend**: ReScript 11+ (sound type system)
+* **Backend (planned)**: AffineScript modules in `backend-deno/`
+  (currently module stubs; no runnable `main.ts`)
+* **Frontend (planned)**: `frontend/` holds static scaffolding;
+  there is no `frontend-rescript/`
 * **Compute**: Rust → WASM (near-native performance)
 * **Data**: TimescaleDB + Automerge CRDTs (offline-first)
 * **Firmware**: ESP32-C6 RISC-V with Matter 1.2+
-* **Reproducible Builds**: Nix flakes for determinism
+* **Reproducible Builds (planned)**: Nix flakes — no `flake.nix`
+  exists in this repository yet
 
 == Quick Start
 
-=== Prerequisites
+*Status: design and stubs.* There is no runnable backend or frontend
+yet: `backend-deno/` holds AffineScript module stubs
+(`Main.affine` is `module Main;` plus a TODO), there is no
+`flake.nix` (so `nix develop` / `nix build` do not work), no
+`frontend-rescript/`, and no `scripts/governance/`. The usage
+examples in earlier versions of this README described a planned API,
+not a running service.
+
+What you can do today:
 
 [source,bash]
 ----
-# Install Nix (package manager)
-curl --proto '=https' --tlsv1.2 -sSf -L https://install.determinate.systems/nix | sh -s -- install
-
-# Enable flakes
-mkdir -p ~/.config/nix
-echo "experimental-features = nix-command flakes" >> ~/.config/nix/nix.conf
-----
-
-=== Installation
-
-[source,bash]
-----
-# Clone repository
-git clone https://github.com/Hyperpolymath/Kaldor-IIoT.git
-cd Kaldor-IIoT
-
-# Enter development shell (installs all dependencies via Nix)
-nix develop
-
-# Start backend
-cd backend-deno
-deno run --allow-net --allow-read --allow-env main.ts
-
-# Start frontend (separate terminal)
-cd frontend-rescript
-npm install
-npm run dev
-----
-
-=== Usage Examples
-
-==== Monitor Production Metrics
-
-[source,bash]
-----
-# Query real-time loom status
-curl http://localhost:8000/api/v2/devices/loom-001/status
-
-# Generate 3D weave pattern (WASM-accelerated)
-curl -X POST http://localhost:8000/api/v2/wasm/pattern-gen \
-  -H "Content-Type: application/json" \
-  -d '{"warp": 120, "weft": 80, "pattern_type": "twill_3x3"}'
-----
-
-==== Community Governance Vote
-
-[source,bash]
-----
-# Submit proposal for equipment purchase
-deno run scripts/governance/propose.ts \
-  --title "Purchase industrial serger" \
-  --budget 850 \
-  --credits 5
-
-# Vote on active proposals
-deno run scripts/governance/vote.ts \
-  --proposal-id abc123 \
-  --credits 3 \
-  --approve
+git clone https://github.com/hyperpolymath/kaldor-iiot.git
+cd kaldor-iiot
+just --list    # available recipes
+just doctor    # check the tools that are needed
+just tour      # guided tour of the tree
+# `just build` / `just check` / `just develop` report the missing
+# flake.nix and exit non-zero until the Nix route exists.
 ----
 
 == Documentation
@@ -166,31 +125,23 @@ deno run scripts/governance/vote.ts \
 == Project Structure
 
 ----
-Kaldor-IIoT/
-├── backend-deno/           # Deno backend (Oak framework)
-│   ├── main.ts             # HTTP server + WASM integration
-│   ├── deno.json           # Dependencies and tasks
-│   └── wasm/               # Rust → WASM modules
-├── frontend-rescript/      # ReScript frontend
-│   ├── src/
-│   └── bsconfig.json
-├── firmware-esp32/         # ESP32-C6 Matter firmware
-│   ├── main/
-│   └── sdkconfig
+kaldor-iiot/
+├── backend-deno/     # AffineScript module stubs (Main.affine, routes/,
+│                     # services/, middleware/, bindings/)
+├── backend/          # older JavaScript API scaffolding
+├── frontend/         # static frontend scaffolding (index.html, src/)
+├── firmware-zig/     # firmware scaffolding
+├── src/abi/          # Idris2 ABI
 ├── docs/
-│   ├── white-paper/        # Business case
-│   ├── 3d-weave-spec/      # 3D weaving specification
-│   └── wiki/               # Instructables-style guides
-├── .well-known/            # RFC 9116, AI policy, provenance
-├── flake.nix               # Nix reproducible builds
-├── Justfile                # Task runner (just --list)
-├── LICENSE.txt             # Palimpsest v0.8
-├── SECURITY.md             # Security policy
-├── CODE_OF_CONDUCT.md      # Community standards
-├── .github/CONTRIBUTING.md       # Contribution guide
-├── GOVERNANCE.adoc         # Governance model
-└── MAINTAINERS.md          # TPCF perimeter assignments
+├── Justfile          # Task runner (just --list)
+├── QUICKSTART-USER.adoc
+├── QUICKSTART-DEV.adoc
+├── LICENSE
+└── README.adoc       # This file
 ----
+
+There is no `flake.nix`, `frontend-rescript/`, or `main.ts` in this
+tree.
 
 == Economic Impact
 
