@@ -1,112 +1,46 @@
 // SPDX-License-Identifier: CC-BY-SA-4.0
 // Copyright (c) Jonathan D.A. Jewell <j.d.a.jewell@open.ac.uk>
-// Template: QUICKSTART-DEV.adoc — clone → build → test → PR
-// Replace kaldor-iiot, {{BUILD_CMD}}, {{TEST_CMD}}, {{LANG_STACK}} with actuals
 = kaldor-iiot — Quick Start for Developers
-:toc:
-:toclevels: 2
+:toc: preamble
+
+Clone, build, test, contribute.
 
 == Tech Stack
 
-{{LANG_STACK}}
+AffineScript module stubs in `backend-deno/`, Idris2 ABI in
+`src/abi/`, `just` for tasks. No `flake.nix`, no runnable backend
+or frontend yet; the Deno/ReScript stack in older docs is planned,
+not present.
 
-== Set Up Development Environment
-
-=== Option A: Guix (preferred)
-
-[source,bash]
-----
-guix shell
-----
-
-=== Option B: Nix (fallback)
-
-[source,bash]
-----
-nix develop
-----
-
-=== Option C: Manual
+== Setup
 
 [source,bash]
 ----
 git clone https://github.com/hyperpolymath/kaldor-iiot.git
 cd kaldor-iiot
-just setup-dev
+just --list    # see the available recipes
+just doctor    # check the tools that are needed
 ----
 
-== Build
+== Development Workflow
 
 [source,bash]
 ----
-{{BUILD_CMD}}
+just assail    # panic-attacker scan, if installed
 ----
 
-== Test
+Implementing the `backend-deno/` stubs is the outstanding work;
+until a `flake.nix` exists, `just build`/`check`/`develop` exit
+non-zero with that message.
+
+== Before Committing
 
 [source,bash]
 ----
-{{TEST_CMD}}
+just assail
 ----
 
-== Project Structure
+== Contributing
 
-[source]
-----
-kaldor-iiot/
-├── src/                  # Source code
-├── src/abi/              # Idris2 ABI definitions (if applicable)
-├── ffi/zig/              # Zig FFI bridge (if applicable)
-├── tests/                # Test suite
-├── docs/                 # Documentation
-├── .machine_readable/    # Checkpoint files (STATE, META, ECOSYSTEM)
-├── Justfile              # Task runner recipes
-├── guix.scm              # Guix environment
-├── flake.nix             # Nix environment (fallback)
-└── 0-AI-MANIFEST.a2ml    # AI agent entry point
-----
-
-== Key Recipes
-
-[source,bash]
-----
-just build          # Build the project
-just test           # Run tests
-just doctor         # Self-diagnostic
-just lint           # Lint and format
-just panic-scan     # Security scan via panic-attacker
-just tour           # Guided tour of the codebase
-----
-
-== Before Submitting a PR
-
-[source,bash]
-----
-just lint           # Format and lint
-just test           # All tests pass
-just panic-scan     # No new security issues
-----
-
-== Contractile Invariants
-
-Read `.machine_readable/MUST.contractile` before making changes.
-Key invariants that must never be violated:
-
-{{MUST_INVARIANTS}}
-
-== LLM/AI Agent Development
-
-If using an AI assistant, load the warmup context first:
-
-[source,bash]
-----
-just llm-context    # Outputs role-appropriate context
-----
-
-Or read `0-AI-MANIFEST.a2ml` and `.claude/CLAUDE.md` directly.
-
-== Get Help
-
-* **Architecture**: link:EXPLAINME.adoc[EXPLAINME.adoc]
-* **Wiki**: https://github.com/hyperpolymath/kaldor-iiot/wiki
-* **Report issue**: `just help-me`
+See link:.github/CONTRIBUTING.md[CONTRIBUTING.md] if present, and
+link:README.adoc[README.adoc] for the project overview.
