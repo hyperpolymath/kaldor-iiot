@@ -1,7 +1,5 @@
 # This workflow is managed by gh actions-lock.
 # SPDX-License-Identifier: MPL-2.0
-# This workflow is managed by gh actions-lock.
-# This workflow is managed by gh actions-lock.
 # Prevention workflow - validates all workflows have proper security config
 name: Workflow Security Linter
 on:
@@ -23,7 +21,9 @@ jobs:
           errors=0
           for f in .github/workflows/*.yml .github/workflows/*.yaml; do
             [ -f "$f" ] || continue
-            if ! head -1 "$f" | grep -q "SPDX-License-Identifier"; then
+            # The managed-by comment may precede the SPDX line; accept the
+            # header anywhere in the first five lines.
+            if ! head -5 "$f" | grep -q "SPDX-License-Identifier"; then
               echo "ERROR: $f missing SPDX header"
               errors=$((errors + 1))
             fi
@@ -42,10 +42,8 @@ jobs:
           exit $errors
       - name: Check pinned actions
         run: |
-          errors=0
           for f in .github/workflows/*.yml .github/workflows/*.yaml; do
             [ -f "$f" ] || continue
-            # Look for uses: without SHA
             if grep -E "uses:.*@v[0-9]" "$f" | grep -v "#"; then
               echo "WARNING: $f has unpinned actions (missing SHA comment)"
             fi

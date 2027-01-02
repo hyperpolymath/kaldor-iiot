@@ -1,12 +1,16 @@
 # This workflow is managed by gh actions-lock.
 # SPDX-License-Identifier: MPL-2.0
-# This workflow is managed by gh actions-lock.
 name: Deploy Now
+# Gated off: ionos-deploy-now/retrieve-project-info-action no longer
+# resolves, and there is no deployable application yet. Re-enable only
+# with a maintainer deployment decision (see PR #118 notes).
 on:
-  - push
-  - workflow_dispatch
+  workflow_dispatch:
+permissions:
+  contents: read
 jobs:
   deploy-now:
+    if: false
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -40,5 +44,3 @@ jobs:
           api-key: ${{ secrets.IONOS_API_KEY }}
           dist-folder: dist
           runtime-placeholder-files: ${{ steps.template.outputs.runtime-placeholder-files }}
-permissions:
-  contents: read

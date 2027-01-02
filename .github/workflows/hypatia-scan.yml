@@ -1,7 +1,5 @@
 # This workflow is managed by gh actions-lock.
 # SPDX-License-Identifier: MPL-2.0
-# This workflow is managed by gh actions-lock.
-# This workflow is managed by gh actions-lock.
 name: Hypatia Security Scan
 
 on:
@@ -20,4 +18,4 @@ permissions:
 
 jobs:
   hypatia:
-    uses: metadatastician/standards/.github/workflows/hypatia-scan-reusable.yml@5813f8b69f9d77f8ce8a26885e1336ed3b8f0b3e
+    uses: metadatastician/standards/.github/workflows/hypatia-scan-reusable.yml@4fb583bb942612809c1db3b050d90b1aec7dff19
