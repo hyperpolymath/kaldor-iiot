@@ -1,134 +1,55 @@
 # This workflow is managed by gh actions-lock.
 # SPDX-License-Identifier: MPL-2.0
-# This workflow is managed by gh actions-lock.
-# This workflow is managed by gh actions-lock.
-permissions:
-  contents: read
 name: CI/CD Pipeline
+# Present-artifact checks only. There is no runnable backend, frontend or
+# analytics application yet: backend/api and frontend have no package
+# manifest, backend/analytics is Julia (not Python), and the Containerfiles
+# copy manifests that do not exist. The old jobs tested and deployed those
+# absent applications. Image build and IONOS deployment stay out until the
+# maintainer decides the deployment route (see PR #118 notes).
 on:
   push:
     branches: [main, develop]
   pull_request:
     branches: [main, develop]
+permissions:
+  contents: read
 jobs:
-  # Backend API Tests
-  backend-test:
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    services:
-      postgres:
-        image: timescale/timescaledb:latest-pg15
-        env:
-          POSTGRES_DB: kaldor_iiot_test
-          POSTGRES_USER: kaldor
-          POSTGRES_PASSWORD: test_password
-        options: >-
-          --health-cmd pg_isready --health-interval 10s --health-timeout 5s --health-retries 5
-        ports:
-          - 5432:5432
-      redis:
-        image: redis:7-alpine
-        options: >-
-          --health-cmd "redis-cli ping" --health-interval 10s --health-timeout 5s --health-retries 5
-        ports:
-          - 6379:6379
-    steps:
-      - uses: actions/checkout@v7.0.1
-      - name: Setup Node.js
-        uses: actions/setup-node@v7.2.0
-        with:
-          node-version: '18'
-          cache: 'npm'
-          cache-dependency-path: backend/api/package-lock.json
-      - name: Install dependencies
-        working-directory: backend/api
-        run: npm ci
-      - name: Run linter
-        working-directory: backend/api
-        run: npm run lint
-      - name: Run tests
-        working-directory: backend/api
-        run: npm test
-        env:
-          DB_HOST: localhost
-          DB_PORT: 5432
-          DB_NAME: kaldor_iiot_test
-          DB_USER: kaldor
-          DB_PASSWORD: test_password
-          REDIS_HOST: localhost
-          REDIS_PORT: 6379
-          JWT_SECRET: test_secret_key_minimum_32_characters
-  # Frontend Tests
-  frontend-test:
+  present-artifacts:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7.0.1
-      - name: Setup Node.js
-        uses: actions/setup-node@v7.2.0
-        with:
-          node-version: '18'
-          cache: 'npm'
-          cache-dependency-path: frontend/package-lock.json
-      - name: Install dependencies
-        working-directory: frontend
-        run: npm ci
-      - name: Run linter
-        working-directory: frontend
-        run: npm run lint
-      - name: Build
-        working-directory: frontend
-        run: npm run build
-  # Python Analytics Tests
-  analytics-test:
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@v7.0.1
-      - name: Setup Python
-        uses: actions/setup-python@v7.1.0
-        with:
-          python-version: '3.11'
-      - name: Install dependencies
-        working-directory: backend/analytics
+      - name: Present artifacts exist
         run: |
-          python -m pip install --upgrade pip
-          pip install -r requirements.txt
-          pip install pytest pytest-cov
-      - name: Run tests
-        working-directory: backend/analytics
-        run: pytest --cov=app
-  # Build and Push Docker Images
-  build-images:
-    needs: [backend-test, frontend-test, analytics-test]
-    if: github.ref == 'refs/heads/main'
+          test -f backend/api/server.js
+          test -f backend/analytics/Project.toml
+          test -f backend/analytics/main.jl
+          test -f frontend/index.html
+          test -f firmware-zig/build.zig
+          test -f firmware-zig/src/all_tests.zig
+          test -f backend-deno/Main.affine
+      - name: JavaScript scaffolding parses
+        run: |
+          node --check backend/api/server.js
+          node --check frontend/vite.config.js
+  firmware-zig-source:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7.0.1
-      - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v4.4.1
-      - name: Build API image
-        working-directory: backend/api
-        run: docker build -t kaldor-iiot-api:latest .
-      - name: Build Frontend image
-        working-directory: frontend
-        run: docker build -t kaldor-iiot-frontend:latest .
-      - name: Build Analytics image
-        working-directory: backend/analytics
-        run: docker build -t kaldor-iiot-analytics:latest .
-  # Deploy to IONOS
-  deploy:
-    needs: build-images
-    if: github.ref == 'refs/heads/main'
+      - name: Zig firmware declares a host test step
+        run: |
+          grep -q 'b.step("test"' firmware-zig/build.zig
+          grep -q 'all_tests.zig' firmware-zig/build.zig
+          echo "Source check only: no Zig toolchain action is lock-pinned yet, so firmware is not compiled here."
+  analytics-julia-source:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7.0.1
-      - name: Deploy to IONOS
-        uses: ionos-deploy-now/deploy-to-ionos-action@v2.1.0
-        with:
-          api-key: ${{ secrets.IONOS_API_KEY }}
-          project: ${{ secrets.IONOS_PROJECT_ID }}
-          service-host: api-eu.ionos.space
-          dist-folder: dist
+      - name: Julia analytics project is coherent
+        run: |
+          grep -q '^name = "KaldorAnalytics"' backend/analytics/Project.toml
+          test -d backend/analytics/src
+          echo "Source check only: analytics is not instantiated or run here."

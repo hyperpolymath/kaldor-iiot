@@ -1,7 +1,5 @@
 # This workflow is managed by gh actions-lock.
 # SPDX-License-Identifier: MPL-2.0
-# This workflow is managed by gh actions-lock.
-# This workflow is managed by gh actions-lock.
 name: OSSF Scorecard
 
 on:
@@ -17,7 +15,7 @@ jobs:
   scorecard:
     uses: metadatastician/standards/.github/workflows/scorecard-reusable.yml@4fb583bb942612809c1db3b050d90b1aec7dff19
     permissions:
+      actions: read
       contents: read
       security-events: write
       id-token: write
-      actions: read
